@@ -1,8 +1,5 @@
 name: Publish private Windows build
 on:
-  push:
-    branches: [main]
-    paths: ['release/stage.json']
   workflow_dispatch:
 
 permissions:
@@ -37,7 +34,11 @@ jobs:
           version=$(python3 -c 'import tomllib; print(tomllib.load(open("Cargo.toml","rb"))["package"]["version"])')
           [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
           echo "VERSION=$version" >> "$GITHUB_ENV"
-          gh api "repos/$GITHUB_REPOSITORY/git/blobs/$blob" --jq .content | base64 -d > release/IrisTrayMirror.exe
+          if gh release view "v$version" >/dev/null 2>&1; then
+            gh release download "v$version" --pattern IrisTrayMirror.exe --dir release
+          else
+            gh api "repos/$GITHUB_REPOSITORY/git/blobs/$blob" --jq .content | base64 -d > release/IrisTrayMirror.exe
+          fi
           test "$(git hash-object release/IrisTrayMirror.exe)" = "$blob"
           (cd release && sha256sum --check SHA256SUMS)
       - name: Assemble portable ZIP and NuGet package
@@ -109,10 +110,9 @@ jobs:
           jq '{name,visibility,html_url,repository:.repository.full_name}' result.json
           jq -e '.visibility == "private" and .name == "IrisMirror"' result.json
           if ! jq -e '.repository.id == 1520629287' result.json >/dev/null; then
-            echo "::warning::REST did not confirm the linked repository. Checking repository package listing."
+            echo "::warning::GitHub did not report a linked repository. Verify the package page."
           fi
           gh api "$endpoint/versions" --jq '.[].name' | grep -Fx "$VERSION"
-          gh api graphql -f query='{repository(owner:"IrisTEST-V", name:"IrisMirror"){isPrivate packages(first:20,packageType:NUGET){nodes{name repository{nameWithOwner}}}}}' || echo "::warning::Package listing unavailable"
           auth="$GITHUB_ACTOR:$GH_TOKEN"
           root=$(curl -fsS -u "$auth" "$feed" | jq -r '.resources[]|select(."@type" | startswith("PackageBaseAddress"))|."@id"' | head -1)
           [[ "$root" == https://nuget.pkg.github.com/* ]]

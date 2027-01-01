@@ -8,7 +8,7 @@
 
 **Windows 11 25H2 · x64 · 373 КиБ · Rust · Без установки**
 
-[**Скачать IrisTrayMirror.exe**](https://github.com/IrisTEST-V/IrisMirror/releases/download/v0.1.11/IrisTrayMirror.exe)　·　[Архив ZIP](https://github.com/IrisTEST-V/IrisMirror/releases/download/v0.1.11/IrisMirror-0.1.11-win-x64.zip)　·　[SHA-256](release/SHA256SUMS)
+[**Скачать IrisTrayMirror.exe**](https://github.com/IrisTEST-V/IrisMirror/releases/download/v0.1.11/IrisTrayMirror.exe)　·　[Архив ZIP](https://github.com/IrisTEST-V/IrisMirror/releases/download/v0.1.11/IrisMirror-0.1.11-win-x64.zip)　·　[GitHub Packages](https://github.com/users/IrisTEST-V/packages/nuget/package/IrisMirror)　·　[SHA-256](release/SHA256SUMS)
 
 ## Запуск
 

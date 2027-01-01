@@ -8,7 +8,7 @@ Reach hidden icons, switch keyboard layouts and open Quick Settings from a secon
 
 **Windows 11 25H2 · x64 · 373 KiB · Rust · Portable**
 
-[**Download IrisTrayMirror.exe**](https://github.com/IrisTEST-V/IrisMirror/releases/download/v0.1.11/IrisTrayMirror.exe)　·　[Portable ZIP](https://github.com/IrisTEST-V/IrisMirror/releases/download/v0.1.11/IrisMirror-0.1.11-win-x64.zip)　·　[SHA-256](release/SHA256SUMS)
+[**Download IrisTrayMirror.exe**](https://github.com/IrisTEST-V/IrisMirror/releases/download/v0.1.11/IrisTrayMirror.exe)　·　[Portable ZIP](https://github.com/IrisTEST-V/IrisMirror/releases/download/v0.1.11/IrisMirror-0.1.11-win-x64.zip)　·　[GitHub Packages](https://github.com/users/IrisTEST-V/packages/nuget/package/IrisMirror)　·　[SHA-256](release/SHA256SUMS)
 
 ## Start in a minute
 
