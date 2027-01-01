@@ -1,0 +1,103 @@
+name: Publish private Windows build
+on:
+  push:
+    branches: [main]
+    paths: ['release/stage.json']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  packages: write
+
+concurrency: private-windows-release
+
+jobs:
+  publish:
+    if: github.repository_id == '1520629287' && github.ref == 'refs/heads/main' && github.event.repository.private
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+      DOTNET_NOLOGO: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+      - name: Fetch and verify the desktop-tested executable
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$GITHUB_REPOSITORY" --jq .visibility)" = private
+          blob=$(jq -er .blob release/stage.json)
+          [[ "$blob" =~ ^[0-9a-f]{40}$ ]]
+          version=$(python3 -c 'import tomllib; print(tomllib.load(open("Cargo.toml","rb"))["package"]["version"])')
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+          gh api "repos/$GITHUB_REPOSITORY/git/blobs/$blob" --jq .content | base64 -d > release/IrisTrayMirror.exe
+          test "$(git hash-object release/IrisTrayMirror.exe)" = "$blob"
+          (cd release && sha256sum --check SHA256SUMS)
+      - name: Assemble portable ZIP and NuGet package
+        run: |
+          set -euo pipefail
+          mkdir out
+          dotnet pack release/IrisMirror.nuspec -o out
+          cp release/{IrisTrayMirror.exe,SHA256SUMS} out/
+          python3 - <<'PY'
+          import hashlib, os, pathlib, zipfile
+          version = os.environ['VERSION']
+          out = pathlib.Path('out')
+          exe = (out / 'IrisTrayMirror.exe').read_bytes()
+          with zipfile.ZipFile(out / f'IrisMirror.{version}.nupkg') as pkg:
+              assert pkg.read('tools/win-x64/IrisTrayMirror.exe') == exe
+              assert 'docs/TESTING.md' in pkg.namelist()
+          archive = out / f'IrisMirror-{version}-win-x64.zip'
+          with zipfile.ZipFile(archive, 'w', compression=zipfile.ZIP_DEFLATED) as z:
+              for path in ['README.md','README.ru.md','LICENSE','docs/irismirror.svg','docs/ARCHITECTURE.md','docs/TESTING.md','release/SHA256SUMS']:
+                  z.write(path)
+              z.write(out / 'IrisTrayMirror.exe','IrisTrayMirror.exe')
+          with zipfile.ZipFile(archive) as z:
+              assert z.read('IrisTrayMirror.exe') == exe
+          print('Verified the same executable in both archives', hashlib.sha256(exe).hexdigest())
+          PY
+      - name: Upload private release and check the download
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$GITHUB_REPOSITORY" --jq .visibility)" = private
+          tag="v$VERSION"
+          if ! gh release view "$tag" >/dev/null 2>&1; then
+            gh release create "$tag" out/IrisTrayMirror.exe out/*.zip out/SHA256SUMS \
+              --target "$GITHUB_SHA" --title "IrisMirror $VERSION · Windows 11 25H2" --notes-file release/NOTES.md
+          fi
+          gh release view "$tag" --json url,isDraft,assets --jq '[.url, .isDraft, (.assets[] | [.name,.size,.digest])]'
+          gh release download "$tag" --dir downloaded --pattern 'IrisTrayMirror.exe' --pattern '*.zip' --pattern SHA256SUMS
+          cmp downloaded/IrisTrayMirror.exe out/IrisTrayMirror.exe
+          cmp downloaded/SHA256SUMS release/SHA256SUMS
+          (cd downloaded && sha256sum --check SHA256SUMS && unzip -p *.zip IrisTrayMirror.exe | cmp IrisTrayMirror.exe -)
+      - name: Publish to the private GitHub NuGet registry
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$GITHUB_REPOSITORY" --jq .visibility)" = private
+          endpoint="users/$GITHUB_REPOSITORY_OWNER/packages/nuget/IrisMirror"
+          status=$(curl -sS -H "Authorization: Bearer $GH_TOKEN" -w '%{http_code}' -o package.json "$GITHUB_API_URL/$endpoint")
+          if [ "$status" = 200 ]; then
+            jq -e '.visibility == "private" and .repository.id == 1520629287' package.json
+          else
+            test "$status" = 404 || { echo "Package metadata unavailable (HTTP $status)"; exit 1; }
+          fi
+          feed="https://nuget.pkg.github.com/$GITHUB_REPOSITORY_OWNER/index.json"
+          dotnet nuget push "out/IrisMirror.$VERSION.nupkg" --api-key "$GH_TOKEN" --source "$feed" --skip-duplicate
+          for i in {1..8}; do
+            if gh api "$endpoint" > result.json 2>/dev/null; then break; fi
+            sleep 4
+          done
+          jq '{name,visibility,html_url,repository:.repository.full_name}' result.json
+          jq -e '.visibility == "private" and .repository.id == 1520629287' result.json
+          gh api "$endpoint/versions" --jq '.[].name' | grep -Fx "$VERSION"

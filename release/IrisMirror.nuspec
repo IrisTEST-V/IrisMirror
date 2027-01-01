@@ -5,17 +5,20 @@
     <version>0.1.11</version>
     <authors>IrisTEST-V</authors>
     <license type="expression">MIT</license>
+    <readme>README.md</readme>
     <projectUrl>https://github.com/IrisTEST-V/IrisMirror</projectUrl>
     <repository type="git" url="https://github.com/IrisTEST-V/IrisMirror" />
     <description>Portable Rust desktop utility for Windows 11 25H2 x64. Mirrors missing notification area controls beside native secondary taskbar clocks. Extract tools/win-x64/IrisTrayMirror.exe to run.</description>
     <tags>windows11 taskbar system-tray multi-monitor rust</tags>
   </metadata>
   <files>
-    <file src="IrisTrayMirror.exe" target="tools/win-x64" />
-    <file src="SHA256SUMS" target="tools/win-x64" />
-    <file src="../README.md" target="" />
-    <file src="../README.ru.md" target="" />
-    <file src="../LICENSE" target="" />
-    <file src="../docs/*" target="docs" />
+    <file src="IrisTrayMirror.exe" target="tools/win-x64/IrisTrayMirror.exe" />
+    <file src="SHA256SUMS" target="tools/win-x64/SHA256SUMS" />
+    <file src="../README.md" target="README.md" />
+    <file src="../README.ru.md" target="README.ru.md" />
+    <file src="../LICENSE" target="LICENSE" />
+    <file src="../docs/irismirror.svg" target="docs/irismirror.svg" />
+    <file src="../docs/ARCHITECTURE.md" target="docs/ARCHITECTURE.md" />
+    <file src="../docs/TESTING.md" target="docs/TESTING.md" />
   </files>
 </package>
