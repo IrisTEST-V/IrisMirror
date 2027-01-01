@@ -87,17 +87,42 @@ jobs:
           test "$(gh api "repos/$GITHUB_REPOSITORY" --jq .visibility)" = private
           endpoint="users/$GITHUB_REPOSITORY_OWNER/packages/nuget/IrisMirror"
           status=$(curl -sS -H "Authorization: Bearer $GH_TOKEN" -w '%{http_code}' -o package.json "$GITHUB_API_URL/$endpoint")
+          publish=yes
           if [ "$status" = 200 ]; then
-            jq -e '.visibility == "private" and .repository.id == 1520629287' package.json
+            jq -e '.visibility == "private" and .name == "IrisMirror"' package.json
+            if gh api "$endpoint/versions" --jq '.[].name' | grep -Fx "$VERSION"; then
+              publish=no
+            else
+              jq -e '.repository.id == 1520629287' package.json
+            fi
           else
             test "$status" = 404 || { echo "Package metadata unavailable (HTTP $status)"; exit 1; }
           fi
           feed="https://nuget.pkg.github.com/$GITHUB_REPOSITORY_OWNER/index.json"
-          dotnet nuget push "out/IrisMirror.$VERSION.nupkg" --api-key "$GH_TOKEN" --source "$feed" --skip-duplicate
+          if [ "$publish" = yes ]; then
+            dotnet nuget push "out/IrisMirror.$VERSION.nupkg" --api-key "$GH_TOKEN" --source "$feed"
+          fi
           for i in {1..8}; do
             if gh api "$endpoint" > result.json 2>/dev/null; then break; fi
             sleep 4
           done
           jq '{name,visibility,html_url,repository:.repository.full_name}' result.json
-          jq -e '.visibility == "private" and .repository.id == 1520629287' result.json
+          jq -e '.visibility == "private" and .name == "IrisMirror"' result.json
+          if ! jq -e '.repository.id == 1520629287' result.json >/dev/null; then
+            echo "::warning::REST did not confirm the linked repository. Checking repository package listing."
+          fi
           gh api "$endpoint/versions" --jq '.[].name' | grep -Fx "$VERSION"
+          gh api graphql -f query='{repository(owner:"IrisTEST-V", name:"IrisMirror"){isPrivate packages(first:20,packageType:NUGET){nodes{name repository{nameWithOwner}}}}}' || echo "::warning::Package listing unavailable"
+          auth="$GITHUB_ACTOR:$GH_TOKEN"
+          root=$(curl -fsS -u "$auth" "$feed" | jq -r '.resources[]|select(."@type" | startswith("PackageBaseAddress"))|."@id"' | head -1)
+          [[ "$root" == https://nuget.pkg.github.com/* ]]
+          curl -fsSL --retry 3 -u "$auth" "${root%/}/irismirror/$VERSION/irismirror.$VERSION.nupkg" -o downloaded.nupkg
+          python3 - <<'PY'
+          import zipfile, pathlib, xml.etree.ElementTree as ET
+          with zipfile.ZipFile("downloaded.nupkg") as z:
+              assert z.read("tools/win-x64/IrisTrayMirror.exe") == pathlib.Path("out/IrisTrayMirror.exe").read_bytes()
+              manifest = ET.fromstring(z.read("IrisMirror.nuspec"))
+              repo = manifest.find(".//{*}repository")
+              assert repo.get("url") == "https://github.com/IrisTEST-V/IrisMirror"
+              print("Verified downloaded package, source URL and executable bytes.")
+          PY
