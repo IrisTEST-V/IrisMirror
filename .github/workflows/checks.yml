@@ -1,0 +1,22 @@
+name: Windows checks
+on:
+  pull_request:
+    paths: ['src/**', 'Cargo.*', '.github/workflows/checks.yml']
+  push:
+    branches: [main]
+    paths: ['src/**', 'Cargo.*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: cargo test --locked --offline
+      - run: cargo build --release --locked --offline
