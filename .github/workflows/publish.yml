@@ -55,9 +55,10 @@ jobs:
           with zipfile.ZipFile(out / f'IrisMirror.{version}.nupkg') as pkg:
               assert pkg.read('tools/win-x64/IrisTrayMirror.exe') == exe
               assert 'docs/TESTING.md' in pkg.namelist()
+              assert pkg.read('docs/tray.png') == pathlib.Path('docs/tray.png').read_bytes()
           archive = out / f'IrisMirror-{version}-win-x64.zip'
           with zipfile.ZipFile(archive, 'w', compression=zipfile.ZIP_DEFLATED) as z:
-              for path in ['README.md','README.ru.md','LICENSE','docs/irismirror.svg','docs/ARCHITECTURE.md','docs/TESTING.md','release/SHA256SUMS']:
+              for path in ['README.md','README.ru.md','LICENSE','docs/irismirror.svg','docs/tray.png','docs/ARCHITECTURE.md','docs/TESTING.md','release/SHA256SUMS']:
                   z.write(path)
               z.write(out / 'IrisTrayMirror.exe','IrisTrayMirror.exe')
           with zipfile.ZipFile(archive) as z:

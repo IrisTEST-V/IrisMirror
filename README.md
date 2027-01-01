@@ -10,6 +10,11 @@ Reach hidden icons, switch keyboard layouts and open Quick Settings from a secon
 
 [**Download IrisTrayMirror.exe**](https://github.com/IrisTEST-V/IrisMirror/releases/download/v0.1.11/IrisTrayMirror.exe)　·　[Portable ZIP](https://github.com/IrisTEST-V/IrisMirror/releases/download/v0.1.11/IrisMirror-0.1.11-win-x64.zip)　·　[GitHub Packages](https://github.com/users/IrisTEST-V/packages/nuget/package/IrisMirror)　·　[SHA-256](release/SHA256SUMS)
 
+<p align="center">
+  <img src="docs/tray.png" alt="Secondary Windows 11 taskbar with IrisMirror controls to the left of the clock"><br>
+  <sub>Secondary display at 125% scaling. Windows still draws the clock and notifications.</sub>
+</p>
+
 ## Start in a minute
 
 1. Connect a second display in **Extend** mode. In **Settings → Personalization → Taskbar → Taskbar behaviors**, enable **Show my taskbar on all displays**.

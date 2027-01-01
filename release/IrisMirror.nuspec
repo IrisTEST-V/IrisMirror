@@ -17,6 +17,7 @@
     <file src="../README.md" target="README.md" />
     <file src="../README.ru.md" target="README.ru.md" />
     <file src="../LICENSE" target="LICENSE" />
+    <file src="../docs/tray.png" target="docs/tray.png" />
     <file src="../docs/irismirror.svg" target="docs/irismirror.svg" />
     <file src="../docs/ARCHITECTURE.md" target="docs/ARCHITECTURE.md" />
     <file src="../docs/TESTING.md" target="docs/TESTING.md" />

@@ -10,6 +10,11 @@
 
 [**Скачать IrisTrayMirror.exe**](https://github.com/IrisTEST-V/IrisMirror/releases/download/v0.1.11/IrisTrayMirror.exe)　·　[Архив ZIP](https://github.com/IrisTEST-V/IrisMirror/releases/download/v0.1.11/IrisMirror-0.1.11-win-x64.zip)　·　[GitHub Packages](https://github.com/users/IrisTEST-V/packages/nuget/package/IrisMirror)　·　[SHA-256](release/SHA256SUMS)
 
+<p align="center">
+  <img src="docs/tray.png" alt="Дополнительная панель задач Windows 11 с кнопками IrisMirror слева от часов"><br>
+  <sub>Второй монитор при масштабе 125%. Часы и уведомления остаются штатными.</sub>
+</p>
+
 ## Запуск
 
 1. В настройках экранов выберите «Расширить эти экраны». Откройте **Параметры → Персонализация → Панель задач → Поведение панели задач** и включите показ панели на всех дисплеях.
