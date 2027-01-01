@@ -1,0 +1,11 @@
+/target/
+*.exe
+*.pdb
+*.bgra
+*.log
+*.nupkg
+*.zip
+.vs/
+.idea/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,18 @@
+[package]
+name = "iris_tray_mirror"
+version = "0.1.11"
+edition = "2021"
+license = "MIT"
+description = "Mirror missing notification area controls on secondary Windows 11 taskbars"
+repository = "https://github.com/IrisTEST-V/IrisMirror"
+publish = false
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
+
+[features]
+pointer-test = []

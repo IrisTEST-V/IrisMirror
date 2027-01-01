@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<package xmlns="http://schemas.microsoft.com/packaging/2013/05/nuspec.xsd">
+  <metadata>
+    <id>IrisMirror</id>
+    <version>0.1.11</version>
+    <authors>IrisTEST-V</authors>
+    <license type="expression">MIT</license>
+    <projectUrl>https://github.com/IrisTEST-V/IrisMirror</projectUrl>
+    <repository type="git" url="https://github.com/IrisTEST-V/IrisMirror" />
+    <description>Portable Rust desktop utility for Windows 11 25H2 x64. Mirrors missing notification area controls beside native secondary taskbar clocks. Extract tools/win-x64/IrisTrayMirror.exe to run.</description>
+    <tags>windows11 taskbar system-tray multi-monitor rust</tags>
+  </metadata>
+  <files>
+    <file src="IrisTrayMirror.exe" target="tools/win-x64" />
+    <file src="SHA256SUMS" target="tools/win-x64" />
+    <file src="../README.md" target="" />
+    <file src="../README.ru.md" target="" />
+    <file src="../LICENSE" target="" />
+    <file src="../docs/*" target="docs" />
+  </files>
+</package>
